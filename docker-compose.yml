@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: chronic-disease-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      # This allows the dev to see logs immediately
+      - .:/app
+    environment:
+      - FLASK_ENV=development

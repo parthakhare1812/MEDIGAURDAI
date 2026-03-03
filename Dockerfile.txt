@@ -1,0 +1,35 @@
+# 1. Base Image: Use a lightweight Python version
+# We use 3.10 to ensure compatibility with TensorFlow and Scikit-learn
+FROM python:3.10-slim
+
+# 2. Set Environment Variables
+# Prevents Python from writing pyc files to disc
+ENV PYTHONDONTWRITEBYTECODE=1
+# Prevents Python from buffering stdout and stderr
+ENV PYTHONUNBUFFERED=1
+
+# 3. Set Work Directory
+WORKDIR /app
+
+# 4. Install System Dependencies
+# libgl1-mesa-glx is often needed for image processing libraries like OpenCV (if used) or PIL
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 5. Install Python Dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 6. Copy Project Code
+# This copies everything from your current folder into the Docker container
+COPY . .
+
+# 7. Expose the API Port
+EXPOSE 5000
+
+# 8. Command to run the application
+# We use 'gunicorn' for production, or just python for simplicity
+# Let's stick to python app.py for simplicity as it matches your dev flow
+CMD ["python", "app.py"]
